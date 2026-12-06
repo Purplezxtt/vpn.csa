@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263953">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; img-src data:">
+<title>vpn.csa</title>
+<style>
+:root{--navy:#263953;--green:#29D000;--red:#FF4545;--field:#3C4F6B;--c:var(--green)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:system-ui,Roboto,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;padding:12px 20px calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}.sp{flex:1}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--green);display:grid;place-items:center}
+.ibtn{font-size:26px;padding:6px 10px}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.seg{display:flex;border-radius:8px;overflow:hidden;margin:6px 0 20px}
+.seg button{width:110px;height:40px;background:#7A8699;font-size:13px}.seg button.sel{background:var(--green)}.seg button:disabled{opacity:.7}
+.orb{position:relative;width:250px;height:250px;display:grid;place-items:center;flex:none}
+.orb i{position:absolute;border-radius:50%;background:var(--c);transition:background .6s}
+.r1{width:250px;height:250px;opacity:.18}.r2{width:198px;height:198px;opacity:.3}
+#pw{position:relative;width:145px;height:145px;border-radius:50%;background:var(--c);transition:background .6s,transform .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+#pw:active{transform:scale(.95)}#pw span{font-size:40px;line-height:1.1}#pw em{font-style:normal}
+.on{--c:var(--red)}.busy .r1,.busy .r2{animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+h1{font-size:28px;font-weight:500;margin:18px 0 6px}.mid p{margin:2px 0;font-size:16px}
+#msg{font-size:14px;margin-top:8px;white-space:pre-line}.err{color:var(--red)}
+.steps{font-size:13px;text-align:left;background:rgba(255,255,255,.08);border-radius:16px;padding:10px 14px;margin-top:10px;white-space:pre-line}
+.pill{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:1px solid rgba(41,208,0,.6);border-radius:40px;text-align:left;font-size:14px}
+.pill .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{width:44px;height:44px;border-radius:50%;background:#fff;color:#2196F3;display:grid;place-items:center;font-size:22px}
+.flag{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:28px;flex:none}
+.pill .flag{width:40px;height:40px;font-size:22px}
+.top{display:flex;align-items:center;font-size:20px;position:relative;padding:4px 0}.top .ibtn{margin-right:auto;z-index:1}
+.top b{font-weight:400;position:absolute;left:0;right:0;text-align:center}
+input:not([type=checkbox]):not([type=radio]),textarea{width:100%;margin:8px 0;padding:14px 16px;border:0;border-radius:16px;background:var(--field);color:#fff;font:inherit;font-size:15px;outline:0}
+textarea{height:90px;font-size:12px;font-family:monospace}::placeholder{color:#a9b4c4}
+#list,.set{flex:1;overflow:auto}
+.card{display:flex;align-items:center;gap:14px;width:100%;padding:14px;margin:7px 0;border:1px solid rgba(255,255,255,.9);border-radius:24px;text-align:left}
+.card.off{opacity:.45;border-color:rgba(255,255,255,.3)}.n{flex:1;min-width:0}.n div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{font-size:12px;color:rgba(255,255,255,.7)}.ct{font-size:14px;color:rgba(255,255,255,.7)}
+.bars{display:flex;align-items:flex-end;gap:2px}.bars u{width:5px;border-radius:2px;background:rgba(255,255,255,.2)}
+.empty{text-align:center;margin-top:40px;white-space:pre-line}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+h3{font-weight:500;font-size:16px;margin:18px 0 4px}
+.btn{padding:10px 16px;border-radius:20px;background:var(--green);color:#10200a;font-weight:600;margin:6px 6px 0 0}.btn.o{background:none;color:#fff;border:1px solid #fff}
+.lnk{display:block;padding:12px 0;color:var(--green)}
+label.rd{display:flex;gap:10px;padding:6px 0;align-items:center}input[type=checkbox]{width:44px;height:24px;accent-color:var(--green)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:24px;z-index:9}
+#modal>div{background:#2f4563;border-radius:20px;padding:20px;max-width:440px;max-height:85vh;overflow:auto}
+#modal pre{white-space:pre-wrap;word-break:break-word;font-size:11px;margin:0 0 8px}#modal p,#modal h4{white-space:pre-line}#modal h4{margin:0 0 10px;font-size:18px}
+</style>
+</head>
+<body><div id="app"></div>
+<script>
+'use strict';
+const VERSION='1.0.0';
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flag=cc=>cc&&cc.length===2?[...cc.toUpperCase()].map(c=>String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)).join(''):'🌐';
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+/* ---------- estado ---------- */
+const P=ls('csa.v1',{servers:[],sel:null,proto:'WIREGUARD',autoFast:false,catalogUrl:''});
+const run=ls('csa.run',{status:'DISCONNECTED',base:null,serverId:null,proto:null});
+let cfg={}, pass=null, locked=false, ip=null, msg='', err='', screen='home', country='', q='', waitSince=0;
+const saveP=()=>sv('csa.v1',P), saveRun=()=>sv('csa.run',run);
+
+/* ---------- criptografia das configs (AES-GCM + PBKDF2) ---------- */
+const E=new TextEncoder(),D=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...u)), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hasCrypto=!!(window.crypto&&crypto.subtle);
+async function dk(p,salt){const m=await crypto.subtle.importKey('raw',E.encode(p),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function saveCfg(){
+  if(pass&&hasCrypto){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await dk(pass,salt),E.encode(JSON.stringify(cfg))));
+    sv('csa.cfg',{enc:1,salt:b64(salt),iv:b64(iv),data:b64(ct)});
+  } else sv('csa.cfg',{enc:0,data:cfg});
+}
+async function unlock(p){const r=ls('csa.cfg',null);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv)},await dk(p,unb64(r.salt)),unb64(r.data));
+  cfg=JSON.parse(D.decode(pt));pass=p;locked=false;}
+{const r=ls('csa.cfg',null); if(r){ if(r.enc) locked=true; else cfg=r.data||{}; }}
+
+/* ---------- rede ---------- */
+const timeout=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+async function getIp(){try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store',signal:timeout(6000)});
+  const j=await r.json();return /^[0-9a-fA-F:.]{3,45}$/.test(j.ip)?j.ip:null}catch{return null}}
+async function ping1(u){const t=performance.now();await fetch(u,{mode:'no-cors',cache:'no-store',signal:timeout(3000)});return performance.now()-t}
+async function pingAll(){
+  await Promise.all(P.servers.map(async s=>{
+    if(!s.pingUrl){s.ms=null;s.reach='UNKNOWN';return}
+    try{const a=await ping1(s.pingUrl),b=await ping1(s.pingUrl);s.ms=Math.round(Math.min(a,b));s.reach='UP'}
+    catch{s.ms=null;s.reach='DOWN'}}));
+  saveP();render();
+}
+
+/* ---------- catálogo ---------- */
+async function importCatalog(text){
+  const j=JSON.parse(text.trim()), arr=Array.isArray(j)?j:j.servers; if(!Array.isArray(arr)) throw Error('esperado {"servers":[...]}');
+  const ids=new Set(), servers=[], nc={};
+  for(const o of arr){
+    for(const k of['id','countryCode','country','city','name','host']) if(!o[k]) throw Error(`campo "${k}" ausente`);
+    if(o.countryCode.length!==2) throw Error(`countryCode inválido em ${o.id}`);
+    if(ids.has(o.id)) throw Error('IDs duplicados'); ids.add(o.id);
+    if(o.pingUrl&&!String(o.pingUrl).startsWith('https://')) throw Error(`pingUrl deve ser https em ${o.id}`);
+    const pr=(o.protocols||['wireguard']).map(x=>String(x).toLowerCase()).map(x=>x==='wg'||x==='wireguard'?'WIREGUARD':x==='ovpn'||x==='openvpn'?'OPENVPN':null).filter(Boolean);
+    nc[o.id]={};
+    if(o.wgConfig){ if(!/\[Interface\]/.test(o.wgConfig)||!/\[Peer\]/.test(o.wgConfig)) throw Error(`wgConfig inválido em ${o.id}`); nc[o.id].WIREGUARD=o.wgConfig }
+    if(o.ovpnConfig){ if(!/\bremote\b/.test(o.ovpnConfig)) throw Error(`ovpnConfig inválido em ${o.id}`); nc[o.id].OPENVPN=o.ovpnConfig }
+    servers.push({id:String(o.id),cc:o.countryCode.toUpperCase(),country:String(o.country),city:String(o.city),name:String(o.name),host:String(o.host),pingUrl:o.pingUrl||null,protocols:pr});
+  }
+  P.servers=servers; cfg=nc; if(!ids.has(P.sel)) P.sel=null; saveP(); await saveCfg(); pingAll(); return servers.length;
+}
+const doImport=async t=>{try{msg=(await importCatalog(t))+' servidores importados.'}catch(e){msg='Catálogo inválido: '+e.message}render()};
+async function fetchCatalog(){
+  const u=($('#url')?.value||'').trim(); if(!u.startsWith('https://')){msg='Use uma URL HTTPS.';return render()}
+  try{const r=await fetch(u,{cache:'no-store',signal:timeout(10000)});if(!r.ok)throw Error('HTTP '+r.status);
+    P.catalogUrl=u;msg=(await importCatalog(await r.text()))+' servidores atualizados.'}catch(e){msg='Falha ao baixar catálogo: '+e.message}render();
+}
+
+/* ---------- conexão (túnel pelo app oficial; estado detectado pelo IP real) ---------- */
+const APPS={WIREGUARD:{pkg:'com.wireguard.android',name:'WireGuard',ext:'conf'},OPENVPN:{pkg:'net.openvpn.openvpn',name:'OpenVPN Connect',ext:'ovpn'}};
+const cur=()=>P.servers.find(s=>s.id===(run.serverId||P.sel));
+function fastest(){return P.servers.filter(s=>s.reach!=='DOWN'&&s.protocols.includes(P.proto)&&cfg[s.id]?.[P.proto]).sort((a,b)=>(a.ms??1e9)-(b.ms??1e9))[0]}
+async function toggle(){
+  err='';msg='';
+  if(run.status==='WAITING'){run.status='DISCONNECTED';saveRun();return render()}
+  if(run.status==='CONNECTED'){msg='Desative o túnel no app '+APPS[run.proto||P.proto].name+'. Detecto isso automaticamente.';return render()}
+  if(!P.servers.length){msg='Nenhum servidor configurado. Importe um catálogo em Configurações.';return render()}
+  if(locked){return askPass()}
+  const s=(P.autoFast?fastest():null)||P.servers.find(x=>x.id===P.sel);
+  if(!s){msg='Selecione um servidor.';return render()}
+  if(s.reach==='DOWN'){msg='Servidor indisponível (sem resposta ao ping). Escolha outro.';return render()}
+  const text=cfg[s.id]?.[P.proto]; if(!text){err='Este servidor não tem configuração '+P.proto+'.';return render()}
+  const base=await getIp(); if(!base){err='Sem acesso à internet para verificar o IP.';return render()}
+  P.sel=s.id;saveP();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+  a.download=`vpn-csa-${s.id}.${APPS[P.proto].ext}`;document.body.appendChild(a);a.click();a.remove();
+  Object.assign(run,{status:'WAITING',base,serverId:s.id,proto:P.proto});saveRun();waitSince=Date.now();render();
+}
+function openApp(){location.href=`intent://#Intent;package=${APPS[run.proto||P.proto].pkg};end`}
+async function poll(){
+  if(document.hidden||locked)return;
+  if(run.status!=='WAITING'&&run.status!=='CONNECTED'){return}
+  const n=await getIp(); if(n===null)return; ip=n;
+  if(run.status==='WAITING'){
+    if(n!==run.base){run.status='CONNECTED';saveRun()}
+    else if(Date.now()-waitSince>180000&&waitSince){run.status='DISCONNECTED';saveRun();err='Não detectei o túnel ativo. Verifique se importou e ativou a configuração no app.'}
+  } else if(n===run.base){run.status='DISCONNECTED';saveRun();msg='Túnel desativado.'}
+  render();
+}
+setInterval(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+/* ---------- UI ---------- */
+function modal(t,m,pre){$('#modal')?.remove();const d=document.createElement('div');d.id='modal';
+  d.innerHTML='<div><h4></h4>'+(pre?'<pre></pre>':'<p></p>')+'<button class="btn">OK</button></div>';
+  d.querySelector('h4').textContent=t;d.querySelector(pre?'pre':'p').textContent=m;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+function askPass(){$('#modal')?.remove();const d=document.createElement('div');d.id='modal';
+  d.innerHTML='<div><h4>Configurações protegidas</h4><p>Digite a senha para desbloquear as chaves dos servidores.</p><input type="password" id="pp" placeholder="Senha"><button class="btn" id="ok">Desbloquear</button></div>';
+  document.body.appendChild(d);$('#ok').onclick=async()=>{try{await unlock($('#pp').value);d.remove();msg='Desbloqueado.'}catch{$('#pp').value='';$('#pp').placeholder='Senha incorreta'}render()}}
+const bar=t=>`<div class="top"><button class="ibtn" id="back">←</button><b>${esc(t)}</b></div>`;
+const go=s=>{screen=s;q='';build()};
+function build(){({home:buildHome,countries:()=>buildList('Países','Buscar país...'),servers:()=>buildList('Cidades VPN','Buscar servidor, cidade ou número...'),settings:buildSettings})[screen]();render()}
+function render(){({home:updHome,countries:updCountries,servers:updServers,settings:updSettings})[screen]()}
+
+function buildHome(){app.className='';
+  app.innerHTML=`<header><div class="logo">🔒</div>vpn.csa<span class="sp"></span><button class="ibtn" id="menu">☰</button></header>
+  <div class="mid"><small>Protocolo</small><div class="seg"><button data-p="WIREGUARD">WireGuard</button><button data-p="OPENVPN">OpenVPN</button></div>
+  <div class="orb"><i class="r1"></i><i class="r2"></i><button id="pw"><span>⏻</span><em id="pl"></em></button></div>
+  <h1 id="st"></h1><p id="ip"></p><div id="steps" class="steps" hidden></div><p id="msg"></p></div>
+  <button class="pill" id="pill"></button>`;
+  $('#menu').onclick=()=>go('settings');
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{P.proto=b.dataset.p;saveP();render()});
+  $('#pw').onclick=toggle;$('#pill').onclick=()=>{if(run.status==='DISCONNECTED')go('countries')};}
+function updHome(){
+  const st=run.status,conn=st==='CONNECTED',wait=st==='WAITING';
+  app.classList.toggle('on',conn);app.classList.toggle('busy',wait);
+  $('#pl').textContent={CONNECTED:'Desconectar',WAITING:'Cancelar',DISCONNECTED:'Iniciar'}[st];
+  $('#st').textContent={CONNECTED:'Conectado',WAITING:'Aguardando túnel...',DISCONNECTED:'Não conectado'}[st];
+  $('#ip').textContent=conn?'IP público: '+(ip||'—'):'';
+  const sp=$('#steps');sp.hidden=!(wait||conn);sp.innerHTML='';
+  if(wait||conn){const a=APPS[run.proto||P.proto];
+    sp.append(wait?`1. Abra o ${a.name} (Play Store, se não tiver)\n2. Importe o arquivo baixado (+ → Importar de arquivo)\n3. Ative o túnel. Esta tela detecta sozinha pela mudança do IP.\n`:`Túnel ativo pelo ${a.name}. Para sair, desative lá.\n`);
+    const b=document.createElement('button');b.className='btn';b.textContent='Abrir '+a.name;b.onclick=openApp;sp.append(b)}
+  const m=err||msg;const e=$('#msg');e.textContent=m;e.className=err?'err':'';
+  app.querySelectorAll('.seg button').forEach(b=>{b.classList.toggle('sel',b.dataset.p===P.proto);b.disabled=st!=='DISCONNECTED'});
+  const s=cur();$('#pill').innerHTML=(s?`<span class="flag">${flag(s.cc)}</span>`:'')+`<span class="t">${s?esc(s.cc+'-'+s.city+' · '+s.name):P.servers.length?'Selecione um servidor':'Nenhum servidor configurado'}</span><span class="go">›</span>`;}
+
+function buildList(title,hint){app.className='';
+  app.innerHTML=bar(title)+`<input id="q" placeholder="${esc(hint)}" autocomplete="off"><div id="list"></div>`;
+  $('#back').onclick=()=>go(screen==='servers'?'countries':'home');$('#q').oninput=e=>{q=e.target.value;render()};
+  $('#list').onclick=e=>{const el=e.target.closest('[data-cc],[data-id]');if(!el||el.classList.contains('off'))return;
+    if(el.dataset.cc){country=el.dataset.cc;go('servers')}else{P.sel=el.dataset.id;saveP();go('home')}}}
+function updCountries(){const g={};P.servers.forEach(s=>(g[s.cc]??={cc:s.cc,name:s.country,n:0}).n++);
+  const l=Object.values(g).filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  $('#list').innerHTML=l.length?l.map(c=>`<button class="card" data-cc="${esc(c.cc)}"><span class="flag">${flag(c.cc)}</span><span class="n"><div style="font-size:18px">${esc(c.name)}</div></span><span class="ct">${c.n}</span></button>`).join(''):`<div class="empty">${P.servers.length?'Nenhum país encontrado.':'Nenhum servidor configurado.\nImporte um catálogo em Configurações.'}</div>`}
+const bars=ms=>{const l=ms==null?0:ms<50?3:ms<120?2:1,c=['#888','#FF4545','#FFC107','#29D000'][l];
+  return '<span class="bars">'+[1,2,3].map(i=>`<u style="height:${6+i*5}px;${i<=l?'background:'+c:''}"></u>`).join('')+'</span>'};
+function updServers(){const k=q.toLowerCase();
+  const l=P.servers.filter(s=>s.cc===country&&(!k||`${s.city} ${s.name} ${s.host}`.toLowerCase().includes(k))).sort((a,b)=>(a.ms??1e9)-(b.ms??1e9));
+  $('#list').innerHTML=l.map(s=>{const down=s.reach==='DOWN';
+    const p=down?'Indisponível':s.ms!=null?`Ping ${s.ms} ms`:s.reach==='UNKNOWN'?'Ping n/d (sem pingUrl)':'Medindo...';
+    return `<button class="card ${down?'off':''}" data-id="${esc(s.id)}"><span class="flag">${flag(s.cc)}</span><span class="n"><div>${esc(s.city)} — ${esc(s.name)}</div><div class="s">${esc(s.host)} · ${s.protocols.map(x=>x==='WIREGUARD'?'WG':'OVPN').join('/')}</div><div class="s" style="${P.sel===s.id?'color:#29D000':''}">${p}</div></span>${bars(s.ms)}</button>`}).join('')}
+
+const EX=`{
+  "servers": [{
+    "id": "br-sp-01", "countryCode": "BR", "country": "Brasil",
+    "city": "São Paulo", "name": "BR Server 01",
+    "host": "br1.seudominio.com",
+    "pingUrl": "https://br1.seudominio.com/",
+    "protocols": ["wireguard"],
+    "wgConfig": "[Interface]\\nPrivateKey = ...\\nAddress = 10.9.1.24/32\\nDNS = 1.1.1.1\\n\\n[Peer]\\nPublicKey = ...\\nEndpoint = br1.seudominio.com:51820\\nAllowedIPs = 0.0.0.0/0, ::/0\\nPersistentKeepalive = 25\\n"
+  }]
+}`;
+function buildSettings(){app.className='';
+  app.innerHTML=bar('Configurações')+`<div class="set">
+  <div class="row"><span>Selecionar automaticamente o servidor mais rápido</span><input type="checkbox" id="af"></div>
+  <h3>Protocolo padrão</h3>
+  <label class="rd"><input type="radio" name="p" value="WIREGUARD"> WireGuard</label><label class="rd"><input type="radio" name="p" value="OPENVPN"> OpenVPN</label>
+  <h3 id="sc"></h3>
+  <input type="url" id="url" placeholder="URL HTTPS do catálogo (precisa de CORS)">
+  <button class="btn" id="fetch">Atualizar</button><button class="btn o" id="file">Importar arquivo</button><button class="btn o" id="ping">Ping</button>
+  <textarea id="paste" placeholder="Ou cole aqui o JSON do catálogo"></textarea>
+  <button class="btn" id="imp">Importar texto</button><button class="btn o" id="ex">Ver formato</button>
+  <h3>Proteção das chaves</h3>
+  <input type="password" id="pw1" placeholder="Senha para criptografar as configs (opcional)">
+  <button class="btn" id="setpw">Aplicar senha</button>
+  <p id="msg" style="font-size:14px;white-space:pre-line"></p><hr style="opacity:.2;margin:18px 0">
+  <button class="lnk" id="upd">Verificar atualizações</button><button class="lnk" id="about">Sobre o aplicativo</button><button class="lnk" id="priv">Política de privacidade</button>
+  <button class="lnk" id="wipe" style="color:#FF4545">Apagar todos os dados deste app</button>
+  <input type="file" id="f" accept=".json,application/json,text/*" hidden></div>`;
+  $('#back').onclick=()=>go('home');
+  $('#af').onchange=e=>{P.autoFast=e.target.checked;saveP()};
+  app.querySelectorAll('input[name=p]').forEach(r=>r.onchange=()=>{P.proto=r.value;saveP()});
+  $('#url').value=P.catalogUrl||'';$('#fetch').onclick=fetchCatalog;
+  $('#file').onclick=()=>$('#f').click();
+  $('#f').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
+  $('#ping').onclick=()=>{msg='Medindo...';pingAll();render()};
+  $('#imp').onclick=()=>{const t=$('#paste').value;if(t.trim()){$('#paste').value='';doImport(t)}};
+  $('#ex').onclick=()=>modal('Formato do catálogo',EX,true);
+  $('#setpw').onclick=async()=>{const v=$('#pw1').value;if(v&&!hasCrypto){msg='Criptografia indisponível neste contexto (use HTTPS).';return render()}
+    pass=v||null;await saveCfg();$('#pw1').value='';msg=v?'Configurações criptografadas. Guarde a senha: sem ela será preciso reimportar.':'Senha removida (configs em texto no armazenamento do navegador).';render()};
+  $('#upd').onclick=async()=>{try{const t=await(await fetch(location.href,{cache:'no-store'})).text();const m=t.match(/const VERSION='([^']+)'/);
+      modal('Atualizações',m&&m[1]!==VERSION?`Nova versão ${m[1]} disponível. Recarregue a página.`:'Você já está na versão mais recente.')}
+    catch{modal('Atualizações','Não foi possível verificar (só funciona quando o app está hospedado em https).')}};
+  $('#about').onclick=()=>modal('Sobre','vpn.csa '+VERSION+'\nPainel HTML para VPN. O túnel é criado pelo app oficial WireGuard/OpenVPN; este painel entrega a configuração do servidor e detecta o estado real pelo IP público.');
+  $('#priv').onclick=()=>modal('Política de privacidade','Sem anúncios nem telemetria. Este app só contata: api.ipify.org (IP público), a URL do catálogo que você configurar e as pingUrl dos seus servidores. Catálogo e configs ficam apenas neste navegador (as configs podem ser criptografadas com senha). O operador do servidor VPN pode ter política própria de registros: publique a sua.');
+  $('#wipe').onclick=()=>{if(confirm('Apagar servidores, chaves e preferências?')){['csa.v1','csa.run','csa.cfg'].forEach(k=>localStorage.removeItem(k));location.reload()}}}
+function updSettings(){$('#af').checked=!!P.autoFast;app.querySelectorAll('input[name=p]').forEach(r=>r.checked=r.value===P.proto);
+  $('#sc').textContent=`Servidores (${P.servers.length})`;$('#msg').textContent=msg}
+
+build();
+if(locked)askPass();
+getIp().then(n=>{ip=n;render()});
+if(P.servers.length)pingAll();
+if(run.status==='WAITING')waitSince=Date.now();
+poll();
+</script>
+</body></html>
