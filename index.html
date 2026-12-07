@@ -171,7 +171,7 @@ function render(){({home:updHome,countries:updCountries,servers:updServers,setti
 function buildHome(){app.className='';
   app.innerHTML=`<header><div class="logo">🔒</div>vpn.csa<span class="sp"></span><button class="ibtn" id="menu">☰</button></header>
   <div class="mid"><small>Protocolo</small><div class="seg"><button data-p="WIREGUARD">WireGuard</button><button data-p="OPENVPN">OpenVPN</button></div>
-  <div class="orb"><i class="r1"></i><i class="r2"></i><button id="pw"><span>⏻</span><em id="pl"></em></button></div>
+  <div class="orb"><i class="r1"></i><i class="r2"></i><button id="pw"><span><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><em id="pl"></em></button></div>
   <h1 id="st"></h1><p id="ip"></p><div id="steps" class="steps" hidden></div><p id="msg"></p></div>
   <button class="pill" id="pill"></button>`;
   $('#menu').onclick=()=>go('settings');
@@ -226,7 +226,7 @@ function buildSettings(){app.className='';
   <input type="url" id="url" placeholder="URL HTTPS do catálogo (precisa de CORS)">
   <button class="btn" id="fetch">Atualizar</button><button class="btn o" id="file">Importar arquivo</button><button class="btn o" id="ping">Ping</button>
   <textarea id="paste" placeholder="Ou cole aqui o JSON do catálogo"></textarea>
-  <button class="btn" id="imp">Importar texto</button><button class="btn o" id="ex">Ver formato</button>
+  <button class="btn" id="imp">Importar texto</button><button class="btn o" id="ex">Ver formato</button><button class="btn o" id="demo">Catálogo de teste</button>
   <h3>Proteção das chaves</h3>
   <input type="password" id="pw1" placeholder="Senha para criptografar as configs (opcional)">
   <button class="btn" id="setpw">Aplicar senha</button>
@@ -243,6 +243,13 @@ function buildSettings(){app.className='';
   $('#ping').onclick=()=>{msg='Medindo...';pingAll();render()};
   $('#imp').onclick=()=>{const t=$('#paste').value;if(t.trim()){$('#paste').value='';doImport(t)}};
   $('#ex').onclick=()=>modal('Formato do catálogo',EX,true);
+  $('#demo').onclick=async()=>{
+    if(P.servers.length&&!confirm('Substituir os servidores atuais pelo catálogo de TESTE (fictício, não conecta)?'))return;
+    const L=[['BR','Brasil','São Paulo',2],['BR','Brasil','Carapicuíba',1],['BR','Brasil','Rio de Janeiro',1],['US','Estados Unidos','Nova York',1],['US','Estados Unidos','Los Angeles',1],['DE','Alemanha','Frankfurt',1],['AR','Argentina','Buenos Aires',1],['FR','França','Paris',1],['JP','Japão','Tóquio',1],['CA','Canadá','Toronto',1],['GB','Reino Unido','Londres',1],['ES','Espanha','Madri',1],['PT','Portugal','Lisboa',1],['IT','Itália','Milão',1],['AU','Austrália','Sydney',1]];
+    const cnt={},servers=[];
+    for(const [cc,country,city,n] of L)for(let i=0;i<n;i++){const k=(cnt[cc]=(cnt[cc]||0)+1),num=String(k).padStart(2,'0');
+      servers.push({id:`teste-${cc}-${num}`,countryCode:cc,country,city,name:`${cc} Server ${num} (teste)`,host:`${cc.toLowerCase()}${k}.exemplo.invalid`,protocols:['wireguard','openvpn']})}
+    await doImport(JSON.stringify({servers}));msg='Catálogo de TESTE carregado: servidores fictícios, sem configuração. Servem só para ver as telas; ao tocar em Iniciar o app avisa que não há configuração.'};
   $('#setpw').onclick=async()=>{const v=$('#pw1').value;if(v&&!hasCrypto){msg='Criptografia indisponível neste contexto (use HTTPS).';return render()}
     pass=v||null;await saveCfg();$('#pw1').value='';msg=v?'Configurações criptografadas. Guarde a senha: sem ela será preciso reimportar.':'Senha removida (configs em texto no armazenamento do navegador).';render()};
   $('#upd').onclick=async()=>{try{const t=await(await fetch(location.href,{cache:'no-store'})).text();const m=t.match(/const VERSION='([^']+)'/);
