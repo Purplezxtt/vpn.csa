@@ -227,6 +227,12 @@ function buildSettings(){app.className='';
   <button class="btn" id="fetch">Atualizar</button><button class="btn o" id="file">Importar arquivo</button><button class="btn o" id="ping">Ping</button>
   <textarea id="paste" placeholder="Ou cole aqui o JSON do catálogo"></textarea>
   <button class="btn" id="imp">Importar texto</button><button class="btn o" id="ex">Ver formato</button><button class="btn o" id="demo">Catálogo de teste</button>
+  <h3>Adicionar servidor</h3>
+  <input id="a_cc" placeholder="País: sigla de 2 letras (ex.: BR)" maxlength="2" autocapitalize="characters" autocomplete="off">
+  <input id="a_city" placeholder="Cidade (ex.: São Paulo)" autocomplete="off">
+  <textarea id="a_cfg" placeholder="Cole aqui o arquivo .conf (WireGuard) ou .ovpn (OpenVPN)" autocomplete="off"></textarea>
+  <input id="a_ping" placeholder="pingUrl HTTPS (opcional)" autocomplete="off">
+  <button class="btn" id="a_add">Adicionar</button><button class="btn o" id="a_clear">Limpar servidores</button>
   <h3>Proteção das chaves</h3>
   <input type="password" id="pw1" placeholder="Senha para criptografar as configs (opcional)">
   <button class="btn" id="setpw">Aplicar senha</button>
@@ -250,6 +256,27 @@ function buildSettings(){app.className='';
     for(const [cc,country,city,n] of L)for(let i=0;i<n;i++){const k=(cnt[cc]=(cnt[cc]||0)+1),num=String(k).padStart(2,'0');
       servers.push({id:`teste-${cc}-${num}`,countryCode:cc,country,city,name:`${cc} Server ${num} (teste)`,host:`${cc.toLowerCase()}${k}.exemplo.invalid`,protocols:['wireguard','openvpn']})}
     await doImport(JSON.stringify({servers}));msg='Catálogo de TESTE carregado: servidores fictícios, sem configuração. Servem só para ver as telas; ao tocar em Iniciar o app avisa que não há configuração.'};
+  $('#a_add').onclick=async()=>{
+    if(locked)return askPass();
+    const cc=$('#a_cc').value.trim().toUpperCase(),city=$('#a_city').value.trim(),text=$('#a_cfg').value.trim(),pu=$('#a_ping').value.trim();
+    let country;try{country=new Intl.DisplayNames(['pt-BR'],{type:'region'}).of(cc)}catch{}
+    if(!/^[A-Z]{2}$/.test(cc)||!country||country===cc){msg='Informe a sigla do país com 2 letras (ex.: BR, US, DE).';return render()}
+    if(!city){msg='Informe a cidade.';return render()}
+    if(pu&&!pu.startsWith('https://')){msg='A pingUrl deve começar com https://';return render()}
+    let proto,host;
+    if(/\[Interface\]/.test(text)&&/\[Peer\]/.test(text)){proto='WIREGUARD';const m=text.match(/^\s*Endpoint\s*=\s*(?:\[([^\]]+)\]|([^:\s]+))/im);host=m&&(m[1]||m[2])}
+    else if(/^\s*remote\s+\S+/im.test(text)){proto='OPENVPN';host=text.match(/^\s*remote\s+(\S+)/im)[1]}
+    if(!proto||!host){msg='Configuração inválida. WireGuard precisa de [Interface], [Peer] e Endpoint; OpenVPN precisa de uma linha "remote".';return render()}
+    P.servers=P.servers.filter(x=>!x.id.startsWith('teste-'));
+    let s=P.servers.find(x=>x.cc===cc&&x.city.toLowerCase()===city.toLowerCase()&&x.host===host);
+    if(!s){const n=P.servers.filter(x=>x.cc===cc).length+1;
+      s={id:cc.toLowerCase()+'-'+Date.now().toString(36),cc,country,city,name:`${cc} Server ${String(n).padStart(2,'0')}`,host,pingUrl:pu||null,protocols:[]};P.servers.push(s)}
+    if(!s.protocols.includes(proto))s.protocols.push(proto);if(pu)s.pingUrl=pu;
+    (cfg[s.id]??={})[proto]=text;if(!P.sel)P.sel=s.id;
+    saveP();await saveCfg();['#a_cfg','#a_ping'].forEach(i=>$(i).value='');
+    msg=`Servidor adicionado: ${country}, ${city} (${host}, ${proto==='WIREGUARD'?'WireGuard':'OpenVPN'}).`;pingAll();render()};
+  $('#a_clear').onclick=async()=>{if(!confirm('Remover todos os servidores e configurações salvas?'))return;
+    P.servers=[];cfg={};P.sel=null;saveP();await saveCfg();msg='Servidores removidos.';render()};
   $('#setpw').onclick=async()=>{const v=$('#pw1').value;if(v&&!hasCrypto){msg='Criptografia indisponível neste contexto (use HTTPS).';return render()}
     pass=v||null;await saveCfg();$('#pw1').value='';msg=v?'Configurações criptografadas. Guarde a senha: sem ela será preciso reimportar.':'Senha removida (configs em texto no armazenamento do navegador).';render()};
   $('#upd').onclick=async()=>{try{const t=await(await fetch(location.href,{cache:'no-store'})).text();const m=t.match(/const VERSION='([^']+)'/);
